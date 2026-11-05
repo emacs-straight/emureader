@@ -1,0 +1,66 @@
+List of all the people who contributed to The EMuReader. For more
+information on what is included, visit
+www.gnu.org/prep/maintain/html_node/Legally-Significant.html#Legally-Significant
+
+* Legally Significant Contributions
+
+Divya Ranjan Pattanaik <divya@dialetheia.xyz>:
+
+- wrote or added to emureader.el, emureader-outline.el. emureader-saveplace.el,
+  mupdf-helpers.c, render-theme.c, render-core.c, elisp-helpers.c, and
+  render-threads.c.
+- wrote Makefile.
+- wrote README.org
+
+Tushar <tusharhero@sdf.org>:
+- changed and added to README.org
+- added guix system configurations in test/vm/x11.scm and
+  test/vm/wayland.scm.
+- wrote emureader-bookmark.el.
+- changed or added to emureader.el, emureader-saveplace.el, and emureader-outline.el
+- changed or added to elisp-helpers.c, and render-core.c.
+- updated docstrings in both C and Elisp modules for v0.3.0
+- added to Makefile.
+
+Li Xin <teeoius@proton.me>:
+- fixed a bug in pthread’s missed signals (PR #163).
+
+
+* Other Contributions (Not Legally Significant)
+
+shuxiao9058 (Codeberg user):
+
+- fixed the MacOS port for the build system in Makefile (PR #66)
+
+idilip (Codeberg user):
+
+- implemented a basic presentation mode in emureader.el for v0.3.0 (PR #100)
+
+Yuwei Tian <ibluefocus@outlook.com> (Codeberg user galeo):
+
+- fixed =emureader-reset-size= interactive function in emureader.el (PR #124).
+
+yangyingchao <yang.yingchao@qq.com>:
+
+- fixed =emureader-open-doc= (PR #125).
+
+dominik martinez <dominikmartinez@pm.me> (Codeberg user dom2):
+
+- fixed crash when opening files with a corrupt outline.
+
+eugeneandrienko <evg.andrienko@gmail.com> (Codeberg user evgandr):
+
+- added FreeBSD support in Makefile (PR #174).
+
+hrdl <git@hrdl.eu> (Codeberg user hrdl):
+
+- fixed scaling issues due to clamped resolution (PR #200).
+- fixed scaling issues due to stale window state (PR #201).
+
+* highlighting settings
+# Local Variables:
+# mode: org
+# eval: (highlight-regexp ".*:" 'custom-group-tag-1)
+# eval: (highlight-regexp (rx (or "wrote" "changed" "fixed" "added" "refactored" "implemented" "cleaned" "renaming" "updated")) 'compilation-warning)
+# eval: (highlight-regexp (rx (or (seq "v" (one-or-more (any num)) nonl (one-or-more (any num)) nonl (one-or-more (any num))) (seq "PR #" (one-or-more (any num))))) 'success)
+# End:

@@ -56,15 +56,17 @@
    (file-name-concat emureader-directory
 		     (concat "emureader-dyn" module-file-suffix))))
 
-(defun emureader--post-build (_buffer status)
-  "Load the module if the build finished successfully, per STATUS."
+(defun emureader--post-build (comp-buffer status)
+  "Load the module if the build in COMP-BUFFER finished successfully, per STATUS."
   (if (string-prefix-p "finished" status)
       (progn (emureader--load-module)
 	     (mapc (lambda (buff)
 		     (with-current-buffer buff
 		       (emureader-mode)))
 		   (match-buffers '(major-mode . emureader-mode))))
-    (message "emureader: module build failed, see *emureader-module-compilation*")))
+    (message "emureader: module build failed, see *emureader-module-compilation*")
+    (mapc #'kill-buffer (match-buffers '(major-mode . emureader-mode)))
+    (switch-to-buffer comp-buffer)))
 
 ;;;###autoload
 (defun emureader-build ()
@@ -257,21 +259,10 @@ for actual definition."
 (defun emureader-open-doc (document)
   "Open DOCUMENT for viewing.
 
-This function calls the module function `emureader-dyn--load-doc' from the
-dynamic module to render the first page and displays it in a new buffer.
-
 The only formats that can be opened `emureader-supported-formats', any
 other file format will simply not show up as a candidate."
   (interactive (list (expand-file-name (emureader--read-doc-name))))
-  (switch-to-buffer (create-file-buffer document))
-  (setq buffer-file-name document)
-  ;; We need something to put the overlay on.
-  (insert "\n")
-  ;; go back to the previous point for page border.
-  (goto-char (1- (point)))
-  (if (emureader-dyn--load-doc (expand-file-name document) 0)
-      (emureader-mode)
-    (kill-buffer (current-buffer))))
+  (find-file document))
 
 (define-queue-command next-page ()
   "Go to the next page of the document."
@@ -758,6 +749,7 @@ This function is replaced as `revert-buffer-function' for
 	    (condition-case err
 		(progn
 		  (emureader--render-buffer (1- page))
+		  (emureader-dyn--doc-invert (if (bound-and-true-p emureader-dark-mode) 1 0))
 		  (emureader-doc-scale-page scale)
 		  (emureader--center-page)
 		  (emureader--manage-window-overlays))

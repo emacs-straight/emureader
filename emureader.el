@@ -45,6 +45,11 @@
 			default-directory))
   "The directory from where emureader was first loaded.")
 
+(defconst emureader-module
+  (file-name-concat emureader-directory
+		    (concat "emureader-dyn" module-file-suffix))
+  "Dynamic module path for emureader.")
+
 (defun emureader--load-module ()
   "Load the `emureader-dyn' dynamic module from `emureader-directory'."
   (let ((load-path (cons emureader-directory load-path)))
@@ -52,9 +57,7 @@
 
 (defun emureader--module-built-p ()
   "Return non-nil if the dynamic module exists in `emureader-directory'."
-  (file-exists-p
-   (file-name-concat emureader-directory
-		     (concat "emureader-dyn" module-file-suffix))))
+  (file-exists-p emureader-module))
 
 (defun emureader--post-build (comp-buffer status)
   "Load the module if the build in COMP-BUFFER finished successfully, per STATUS."
@@ -75,6 +78,9 @@
   (let ((default-directory emureader-directory)
 	(compilation-buffer-name-function
 	 (lambda (_) "*emureader-module-compilation*")))
+    ;; Make sure we actually rebuild it.  Otherwise, make thinks there
+    ;; is nothing to be done.
+    (delete-file emureader-module)
     (compile (concat (or (executable-find "gmake") "make")
 		     " module"))
     (with-current-buffer "*emureader-module-compilation*"
@@ -200,8 +206,7 @@ one fall back to the buffer-local scale value."
 (defun emureader--enqueue-command (cmd args)
   "Add CMD with ARGS to the queue and start processing if needed."
   (push (apply #'apply-partially cmd args) emureader--command-queue)
-  (unless (active-minibuffer-window)
-    (add-hook 'post-command-hook #'emureader--process-command-queue nil t)))
+  (add-hook 'post-command-hook #'emureader--process-command-queue nil t))
 
 (defmacro emureader--define-queue-command (name arglist docstring interactive &rest body)
   "Define NAME as a emureader command.
@@ -951,8 +956,7 @@ Keybindings:
 	       (file-regular-p buffer-file-name)
 	       (file-readable-p buffer-file-name))
     (message "EMuReader did not open the document: %s is not a valid file"
-             (or buffer-file-name "<no file>"))
-    (kill-buffer (current-buffer)))
+             (or buffer-file-name "<no file>")))
 
   (setq-local buffer-read-only t
 	      global-linum-mode nil

@@ -59,17 +59,20 @@
   "Return non-nil if the dynamic module exists in `emureader-directory'."
   (file-exists-p emureader-module))
 
-(defun emureader--post-build (comp-buffer status)
+(defun emureader--post-build (_comp-buffer status)
   "Load the module if the build in COMP-BUFFER finished successfully, per STATUS."
   (if (string-prefix-p "finished" status)
       (progn (emureader--load-module)
 	     (mapc (lambda (buff)
 		     (with-current-buffer buff
-		       (emureader-mode)))
+		       ;; If a window is already visible, select it to
+		       ;; update it immediately.
+		       (if-let* ((buff-window (get-buffer-window)))
+			   (with-selected-window buff-window
+			     (emureader-mode))
+			 (emureader-mode))))
 		   (match-buffers '(major-mode . emureader-mode))))
-    (message "emureader: module build failed, see *emureader-module-compilation*")
-    (mapc #'kill-buffer (match-buffers '(major-mode . emureader-mode)))
-    (switch-to-buffer comp-buffer)))
+    (message "emureader: module build failed, see *emureader-module-compilation*")))
 
 ;;;###autoload
 (defun emureader-build ()
